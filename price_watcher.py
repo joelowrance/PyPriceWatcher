@@ -4,7 +4,7 @@ import sys
 
 # Constants
 # Example URLs (User can swap these or pass as args)
-DEFAULT_URL = "https://www.amazon.com/G-Skill-288-Pin-CL36-36-36-96-Channel-F5-6000J3636F16GX2-FX5/dp/B0BFGB2D2Z?sr=8-3"
+DEFAULT_URL = "http://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
 TARGET_PRICE = 60.00 
 
 def check_price(url: str = DEFAULT_URL, target_price: float = TARGET_PRICE):
