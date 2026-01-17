@@ -1,42 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PyPriceWatcher</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
+    <div class="app-background"></div>
     <div class="container">
         <header>
-            <h1><i class="fas fa-tag"></i> PyPriceWatcher</h1>
-            <button id="check-all-btn" class="btn primary">
-                <i class="fas fa-sync-alt"></i> Check Prices
-            </button>
+            <div class="logo">
+                <i class="fas fa-cube"></i>
+                <h1>Price<span class="highlight">Watcher</span></h1>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="check-all-btn" class="btn primary glow-effect">
+                    <i class="fas fa-sync-alt"></i> <span>Check Prices</span>
+                </button>
+            </div>
         </header>
 
-        <section class="add-product">
-            <h2>Add New Product</h2>
-            <form id="add-product-form">
-                <div class="form-group">
-                    <input type="text" id="product-name" placeholder="Product Name" required>
+        <main>
+            <section class="add-product-section glass-panel">
+                <div class="section-header">
+                    <h2><i class="fas fa-plus-circle"></i> Track New Product</h2>
                 </div>
-                <div class="form-group">
-                    <input type="url" id="product-url" placeholder="Product URL" required>
-                </div>
-                <div class="form-group">
-                    <input type="number" id="target-price" placeholder="Target Price" step="0.01" required>
-                </div>
-                <button type="submit" class="btn secondary">Add Product</button>
-            </form>
-        </section>
+                <form id="add-product-form">
+                    <div class="form-row">
+                        <div class="form-group grow">
+                            <label for="product-name">Product Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tag"></i>
+                                <input type="text" id="product-name" placeholder="e.g. GeForce RTX 4090" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="target-price">Target Price ($)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input type="number" id="target-price" placeholder="1500.00" step="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="product-url">Product URL</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-link"></i>
+                            <input type="url" id="product-url" placeholder="https://..." required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn secondary full-width">
+                        <i class="fas fa-plus"></i> Add to Watchlist
+                    </button>
+                </form>
+            </section>
 
-        <section class="product-list" id="product-container">
-            <!-- Products will be injected here -->
-        </section>
+            <section class="product-list-section">
+                <div class="list-header">
+                    <h2>Your Watchlist</h2>
+                    <span class="badge" id="product-count">0 Items</span>
+                </div>
+                <div id="product-container" class="product-grid">
+                    <!-- Products will be injected here -->
+                </div>
+            </section>
+        </main>
     </div>
 
     <script src="/static/script.js"></script>
 </body>
+
 </html>
