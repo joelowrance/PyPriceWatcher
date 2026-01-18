@@ -2,8 +2,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const productContainer = document.getElementById('product-container');
     const addProductForm = document.getElementById('add-product-form');
     const checkAllBtn = document.getElementById('check-all-btn');
+    const demoDataBtn = document.getElementById('demo-data-btn');
     const productCountBadge = document.getElementById('product-count');
     const themeToggleBtn = document.getElementById('theme-toggle');
+
+    // Modal Elements
+    const modal = document.getElementById('history-modal');
+    const closeBtn = document.querySelector('.close-modal');
+    let priceChart = null;
 
     // Theme Management
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -89,6 +95,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Handle Demo Data
+    if (demoDataBtn) {
+        demoDataBtn.addEventListener('click', async () => {
+            const icon = demoDataBtn.querySelector('i');
+            const originalClass = icon.className;
+
+            icon.className = 'fas fa-spinner fa-spin';
+            demoDataBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/demo_data', { method: 'POST' });
+                if (response.ok) {
+                    fetchProducts();
+                } else {
+                    alert('Failed to generate demo data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            } finally {
+                icon.className = originalClass;
+                demoDataBtn.disabled = false;
+            }
+        });
+    }
+
+    // Modal Handling
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('show');
+        });
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.remove('show');
+        }
+    });
+
     // Fetch and Display Products
     async function fetchProducts() {
         try {
@@ -148,9 +192,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <div class="product-meta">
                     <span><i class="far fa-clock"></i> ${lastChecked}</span>
-                    <a href="${product.url}" target="_blank">
-                        View Product <i class="fas fa-external-link-alt"></i>
-                    </a>
+                    <div style="display: flex; gap: 15px;">
+                        <button class="btn-text" onclick="showHistory(${product.id}, '${product.name}')">
+                            <i class="fas fa-chart-line"></i> History
+                        </button>
+                        <a href="${product.url}" target="_blank">
+                            View Product <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
                 </div>
             `;
             productContainer.appendChild(card);
@@ -196,4 +245,100 @@ document.addEventListener('DOMContentLoaded', () => {
             fetchProducts();
         }
     };
+
+    // Expose history function to window
+    window.showHistory = async (id, name) => {
+        const modalTitle = document.getElementById('modal-title');
+        modalTitle.textContent = `Price History - ${name}`;
+
+        modal.classList.add('show');
+
+        // Show loading state in chart area? For now just fetch.
+        try {
+            const response = await fetch(`/api/products/${id}/history`);
+            const history = await response.json();
+
+            renderChart(history);
+        } catch (error) {
+            console.error('Error fetching history:', error);
+        }
+    };
+
+    function renderChart(history) {
+        const ctx = document.getElementById('priceHistoryChart').getContext('2d');
+
+        if (priceChart) {
+            priceChart.destroy();
+        }
+
+        const labels = history.map(h => new Date(h.timestamp).toLocaleDateString());
+        const data = history.map(h => h.price);
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const color = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+
+        priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Price ($)',
+                    data: data,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                        },
+                        ticks: {
+                            color: isDark ? '#94a3b8' : '#64748b'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: isDark ? '#94a3b8' : '#64748b',
+                            maxTicksLimit: 12
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                        titleColor: isDark ? '#f8fafc' : '#0f172a',
+                        bodyColor: isDark ? '#f8fafc' : '#0f172a',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false,
+                        callbacks: {
+                            label: function (context) {
+                                return `$${context.parsed.y.toFixed(2)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
 });

@@ -1,5 +1,8 @@
 from flask import Flask, render_template, request, jsonify
 from models import db, Product, PriceHistory
+import math
+import random
+from datetime import timedelta
 from parsers import get_parser
 from flask_apscheduler import APScheduler
 import requests
@@ -35,6 +38,62 @@ def index():
 def get_products():
     products = Product.query.order_by(Product.created_at.desc()).all()
     return jsonify([p.to_dict() for p in products])
+
+@app.route('/api/products/<int:id>/history', methods=['GET'])
+def get_product_history(id):
+    history = PriceHistory.query.filter_by(product_id=id).order_by(PriceHistory.timestamp.asc()).all()
+    return jsonify([h.to_dict() for h in history])
+
+@app.route('/api/demo_data', methods=['POST'])
+def generate_demo_data():
+    try:
+        # Create a demo product
+        demo_product = Product(
+            name="Demo: Gaming Laptop RTX 4070",
+            url="https://example.com/demo-laptop",
+            target_price=1200.00,
+            current_price=1150.00,
+            currency="USD",
+            created_at=datetime.utcnow() - timedelta(days=365)
+        )
+        db.session.add(demo_product)
+        db.session.flush() # get ID
+
+        # Generate 1 year of data
+        base_price = 1400.00
+        history_points = []
+        
+        for day in range(365):
+            # Create a realistic-looking price curve with some noise
+            # Trend: slight downward trend with random spikes
+            trend = -0.5 * day  # lose 50 cents a day on average
+            noise = random.uniform(-20, 20)
+            seasonal = 50 * math.sin(day / 30.0) # Monthly-ish fluctuation
+            
+            price = max(800, base_price + trend + noise + seasonal)
+            
+            # Timestamp for that day
+            timestamp = datetime.utcnow() - timedelta(days=365-day)
+            
+            point = PriceHistory(
+                product_id=demo_product.id,
+                price=round(price, 2),
+                timestamp=timestamp
+            )
+            history_points.append(point)
+            
+        db.session.add_all(history_points)
+        
+        # Update current price to the last generated point
+        demo_product.current_price = history_points[-1].price
+        demo_product.last_checked = history_points[-1].timestamp
+        
+        db.session.commit()
+        
+        return jsonify(demo_product.to_dict()), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
 
 @app.route('/api/products', methods=['POST'])
 def add_product():

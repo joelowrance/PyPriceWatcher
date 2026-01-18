@@ -12,6 +12,8 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="/static/style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -25,6 +27,9 @@
             <div class="header-actions">
                 <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark Mode">
                     <i class="fas fa-moon"></i>
+                </button>
+                <button id="demo-data-btn" class="btn secondary glow-effect" style="margin-right: 10px;">
+                    <i class="fas fa-magic"></i> <span>Add Demo Data</span>
                 </button>
                 <button id="check-all-btn" class="btn primary glow-effect">
                     <i class="fas fa-sync-alt"></i> <span>Check Prices</span>
@@ -77,6 +82,19 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="modal-title">Price History</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <canvas id="priceHistoryChart"></canvas>
+            </div>
+        </div>
     </div>
 
     <script src="/static/script.js"></script>
