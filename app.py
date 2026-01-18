@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, jsonify
-from models import db, Product
+from models import db, Product, PriceHistory
 from parsers import get_parser
+from flask_apscheduler import APScheduler
 import requests
 from datetime import datetime
 import os
@@ -11,10 +12,15 @@ load_dotenv()
 app = Flask(__name__)
 # Use the DATABASE_URL environment variable if set, otherwise default to local SQLite
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///pricewatcher.db')
-# Fix for some Postgres providers (like Render/Heroku) that use 'postgres://' instead of 'postgresql://'
-if app.config['SQLALCHEMY_DATABASE_URI'].startswith("postgres://"):
-    app.config['SQLALCHEMY_DATABASE_URI'] = app.config['SQLALCHEMY_DATABASE_URI'].replace("postgres://", "postgresql://", 1)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SCHEDULER_API_ENABLED'] = True
+
+# Check interval in minutes, default to 120
+CHECK_INTERVAL_MINUTES = int(os.environ.get('CHECK_INTERVAL_MINUTES', 120))
+
+scheduler = APScheduler()
+scheduler.init_app(app)
+scheduler.start()
 
 db.init_app(app)
 
@@ -55,6 +61,10 @@ def delete_product(id):
 
 @app.route('/api/check_prices', methods=['POST'])
 def check_prices():
+    results = run_price_checks()
+    return jsonify(results)
+
+def run_price_checks():
     products = Product.query.all()
     results = []
     
@@ -70,6 +80,11 @@ def check_prices():
             if price is not None:
                 product.current_price = price
                 product.last_checked = datetime.utcnow()
+                
+                # Add price history
+                history = PriceHistory(product_id=product.id, price=price)
+                db.session.add(history)
+                
                 results.append({
                     'id': product.id,
                     'status': 'success',
@@ -90,7 +105,13 @@ def check_prices():
             })
     
     db.session.commit()
-    return jsonify(results)
+    return results
+
+@scheduler.task('interval', id='check_prices_job', minutes=CHECK_INTERVAL_MINUTES)
+def check_prices_job():
+    with app.app_context():
+        print(f"Running scheduled price check at {datetime.utcnow()}")
+        run_price_checks()
 
 if __name__ == '__main__':
     app.run(debug=True)

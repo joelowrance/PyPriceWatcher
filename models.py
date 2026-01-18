@@ -12,6 +12,7 @@ class Product(db.Model):
     currency = db.Column(db.String(10), default="USD")
     last_checked = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    price_history = db.relationship('PriceHistory', backref='product', lazy=True)
 
     def to_dict(self):
         return {
@@ -23,4 +24,18 @@ class Product(db.Model):
             'currency': self.currency,
             'last_checked': self.last_checked.isoformat() if self.last_checked else None,
             'created_at': self.created_at.isoformat()
+        }
+
+class PriceHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=False)
+    price = db.Column(db.Float, nullable=False)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'product_id': self.product_id,
+            'price': self.price,
+            'timestamp': self.timestamp.isoformat()
         }
