@@ -78,3 +78,46 @@ To set the price check interval to every 60 minutes:
 ```bash
 docker run -d -p 8000:8000 -e CHECK_INTERVAL_MINUTES=60 pypricewatcher
 ```
+
+## Using Docker Compose
+
+To simplify running the application with persistence, a `docker-compose.yml` file is provided.
+
+To run the application:
+```bash
+docker-compose up -d
+```
+
+This will:
+- Build the image if needed.
+- Start the container on port 8000.
+- Mount `d:\dockerdata\` to `/data` for persistence.
+- Set the database URL to use the mounted volume.
+
+To stop the application:
+```bash
+docker-compose down
+```
+
+## Discord Notifications
+
+PyPriceWatcher can send notifications to a Discord channel when a price drop is detected.
+
+### Setup
+
+1.  **Create a Webhook**:
+    *   Open your Discord Server Settings > Integrations > Webhooks.
+    *   Create a New Webhook, name it "PriceWatcher", and copy the **Webhook URL**.
+
+2.  **Configuration**:
+    *   Create a `.env` file in the project root (use `.env.example` as a template).
+    *   Add your Webhook URL:
+        ```env
+        DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/your-webhook-url...
+        ```
+
+3.  **Run**:
+    *   Restart your application (`docker-compose down && docker-compose up -d`) to load the new configuration.
+
+Notifications will now be sent automatically when a tracked product's price drops below your target price.
+

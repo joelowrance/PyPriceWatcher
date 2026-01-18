@@ -9,6 +9,7 @@ import requests
 from datetime import datetime
 import os
 from dotenv import load_dotenv
+from notifications import send_discord_notification
 
 load_dotenv()
 
@@ -143,6 +144,10 @@ def run_price_checks():
                 # Add price history
                 history = PriceHistory(product_id=product.id, price=price)
                 db.session.add(history)
+
+                # Check for notification
+                if price <= product.target_price:
+                    send_discord_notification(product.name, price, product.url)
                 
                 results.append({
                     'id': product.id,

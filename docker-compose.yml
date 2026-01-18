@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  pypricewatcher:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - d:\dockerdata\:/data
+    environment:
+      - DATABASE_URL=sqlite:////data/pricewatcher.db
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+    restart: unless-stopped
