@@ -14,13 +14,21 @@ Open your terminal, navigate to the project root directory, and run the followin
 docker build -t pypricewatcher .
 ```
 
+## Pulling from Docker Hub
+
+Alternatively, you can pull the latest pre-built image from Docker Hub:
+
+```bash
+docker pull joelowrance/pypricewatcher:latest
+```
+
 ## Running the Container
 
 ### Quick Start (Ephemeral)
-This command runs the application, but **all data (products, prices) will be lost** when the container is removed.
+This command runs the application using the pulled image, but **all data (products, prices) will be lost** when the container is removed.
 
 ```bash
-docker run -p 8000:8000 pypricewatcher
+docker run -p 8000:8000 -d joelowrance/pypricewatcher:latest
 ```
 
 Access the application at `http://localhost:8000`.
@@ -37,7 +45,7 @@ docker run -d \
   -v pypricewatcher-data:/data \
   -e DATABASE_URL=sqlite:////data/pricewatcher.db \
   --name pypricewatcher \
-  pypricewatcher
+  joelowrance/pypricewatcher:latest
 ```
 
 **Option B: Using a Local Directory (Bind Mount)**
@@ -50,7 +58,7 @@ docker run -d \
   -v $(pwd)/data:/data \
   -e DATABASE_URL=sqlite:////data/pricewatcher.db \
   --name pypricewatcher \
-  pypricewatcher
+  joelowrance/pypricewatcher:latest
 ```
 
 *Windows (PowerShell):*
@@ -60,7 +68,7 @@ docker run -d `
   -v ${PWD}/data:/data `
   -e DATABASE_URL=sqlite:////data/pricewatcher.db `
   --name pypricewatcher `
-  pypricewatcher
+  joelowrance/pypricewatcher:latest
 ```
 
 ## Configuration
@@ -83,10 +91,12 @@ docker run -d -p 8000:8000 -e CHECK_INTERVAL_MINUTES=60 pypricewatcher
 
 To simplify running the application with persistence, a `docker-compose.yml` file is provided.
 
-To run the application:
+To run the application **building locally**:
 ```bash
 docker-compose up -d
 ```
+
+To run using the **Docker Hub image**, you would need to modify the `docker-compose.yml` to use `image: joelowrance/pypricewatcher:latest` instead of `build: .`, or just use the `docker run` commands above.
 
 This will:
 - Build the image if needed.
