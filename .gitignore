@@ -148,3 +148,5 @@ cython_debug/
 
 # Project specific
 pricewatcher.db
+
+publish_docker.ps1
